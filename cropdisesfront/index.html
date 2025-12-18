@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Disease Detector | AI for Farmers</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap">
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .app {
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #2E7D32 0%, #4CAF50 100%);
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.2);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            width: 100%;
+        }
+
+        /* Hero */
+        .hero {
+            background: white;
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            border: 1px solid #e0e0e0;
+        }
+
+        .hero h2 {
+            color: #2E7D32;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: #666;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Upload Area */
+        .upload-section {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .upload-section h3 {
+            color: #2E7D32;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .upload-area {
+            border: 3px dashed #ccc;
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            background: #fafafa;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-area:hover {
+            border-color: #4CAF50;
+            background: #f0f9f0;
+        }
+
+        .upload-area.drag-active {
+            border-color: #4CAF50;
+            background: #e8f5e9;
+            animation: pulse 1.5s infinite;
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .upload-subtitle {
+            color: #666;
+            margin: 0.5rem 0 1.5rem;
+        }
+
+        .browse-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .browse-btn:hover {
+            background: #2E7D32;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+        }
+
+        .file-info {
+            margin-top: 2rem;
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        .file-info p {
+            margin: 0.3rem 0;
+        }
+
+        /* Preview */
+        .preview-container {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid #e0e0e0;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 8px;
+            display: block;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .analyze-btn, .clear-btn {
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .analyze-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .analyze-btn:hover:not(:disabled) {
+            background: #2E7D32;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+        }
+
+        .clear-btn {
+            background: #f5f5f5;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+
+        .clear-btn:hover {
+            background: #e0e0e0;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 16px;
+            margin: 2rem 0;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid #e0e0e0;
+            border-top: 6px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+
+        .loading p {
+            color: #666;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* Results */
+        .results-container {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .disease-name {
+            color: #2E7D32;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .confidence-meter {
+            width: 100%;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 1rem 0;
+            position: relative;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #2E7D32);
+            transition: width 1s ease;
+            border-radius: 15px;
+        }
+
+        .confidence-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .info-card h4 {
+            color: #2E7D32;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-card p {
+            color: #555;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+
+        .other-predictions {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid #eee;
+        }
+
+        .prediction-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .prediction-item {
+            background: #f5f5f5;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .prediction-item.top {
+            background: #e8f5e9;
+            border: 2px solid #4CAF50;
+        }
+
+        .prediction-name {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .prediction-bar {
+            height: 8px;
+            background: #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .prediction-fill {
+            height: 100%;
+            background: #4CAF50;
+            border-radius: 4px;
+        }
+
+        /* Features */
+        .features {
+            margin: 3rem 0;
+        }
+
+        .features h3 {
+            text-align: center;
+            color: #2E7D32;
+            font-size: 2rem;
+            margin-bottom: 2.5rem;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+            border: 1px solid #e0e0e0;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h4 {
+            color: #2E7D32;
+            margin-bottom: 0.8rem;
+            font-size: 1.3rem;
+        }
+
+        .feature-card p {
+            color: #666;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: #2E7D32;
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-top: 3rem;
+        }
+
+        .footer p {
+            margin: 0.5rem 0;
+        }
+
+        .disclaimer {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 1rem !important;
+            font-style: italic;
+        }
+
+        /* Animations */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { border-color: #4CAF50; }
+            50% { border-color: #81C784; }
+            100% { border-color: #4CAF50; }
+        }
+
+        /* Error Alert */
+        .error-alert {
+            background: #ffebee;
+            border: 2px solid #f44336;
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .error-alert span {
+            font-size: 1.5rem;
+        }
+
+        .error-alert p {
+            color: #d32f2f;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .hero h2 {
+                font-size: 1.6rem;
+            }
+            
+            .hero, .upload-section, .loading, .results-container {
+                padding: 1.5rem;
+                margin: 1rem 0;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .upload-area {
+                padding: 2rem 1rem;
+                min-height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .action-btns {
+                flex-direction: column;
+            }
+            
+            .browse-btn, .analyze-btn, .clear-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app" id="app">
+        <!-- Header -->
+        <div class="header">
+            <h1>🌿 Crop Disease Detector</h1>
+            <p class="subtitle">Early Detection of Crop Diseases Using Deep Learning</p>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Hero Section -->
+            <div class="hero">
+                <h2>Protect Your Crops with AI</h2>
+                <p>Upload a leaf image and get instant disease diagnosis, treatment recommendations, and prevention tips.</p>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="upload-section">
+                <h3>Upload Leaf Image</h3>
+                <div id="uploadArea" class="upload-area">
+                    <div class="upload-icon">📤</div>
+                    <h4>Drag & Drop your image here</h4>
+                    <p class="upload-subtitle">or click to browse files</p>
+                    
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                    <button class="browse-btn" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+                    
+                    <div class="file-info">
+                        <p>Supports: JPG, PNG, JPEG, GIF</p>
+                        <p>Maximum size: 10MB</p>
+                    </div>
+                </div>
+
+                <!-- Preview Container (Initially Hidden) -->
+                <div id="previewContainer" class="preview-container" style="display: none;">
+                    <div class="preview-header">
+                        <h4>Image Preview</h4>
+                    </div>
+                    <img id="previewImage" class="preview-image" src="" alt="Preview">
+                    <div class="action-btns">
+                        <button id="analyzeBtn" class="analyze-btn">Analyze with AI</button>
+                        <button id="clearBtn" class="clear-btn">Clear Image</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading (Initially Hidden) -->
+            <div id="loading" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Analyzing your image with AI...</p>
+            </div>
+
+            <!-- Results Container (Initially Hidden) -->
+            <div id="resultsContainer" class="results-container" style="display: none;">
+                <!-- Results will be inserted here -->
+            </div>
+
+            <!-- Features Section -->
+            <div class="features">
+                <h3>How It Works</h3>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">📸</div>
+                        <h4>Upload Image</h4>
+                        <p>Take a clear photo of the affected leaf</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🤖</div>
+                        <h4>AI Analysis</h4>
+                        <p>Deep learning model analyzes disease patterns</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">💡</div>
+                        <h4>Get Results</h4>
+                        <p>Instant diagnosis with confidence score</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🌱</div>
+                        <h4>Take Action</h4>
+                        <p>Follow treatment & prevention guidance</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Section -->
+            <div class="info-grid">
+                <div class="info-card">
+                    <h4>🌾 Currently Detecting</h4>
+                    <p>• Tomato Diseases (10 types)<br>
+                       • Early & Late Blight<br>
+                       • Bacterial Spot<br>
+                       • Leaf Mold<br>
+                       • Spider Mites<br>
+                       • Healthy Plants</p>
+                </div>
+                <div class="info-card">
+                    <h4>📋 Requirements</h4>
+                    <p>• Clear, well-lit image<br>
+                       • Single leaf in focus<br>
+                       • Plain background<br>
+                       • JPG, PNG formats<br>
+                       • Max 10MB size</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>🌿 Crop Disease Detection System | Powered by Deep Learning | For Farmers Worldwide 🌿</p>
+            <p class="disclaimer">Note: This is a prototype system. For agricultural decisions, consult with experts.</p>
+        </div>
+    </div>
+
+    <script>
+        // Mock data for demonstration
+        const mockPredictions = {
+            'Tomato___Early_blight': {
+                confidence: 87.5,
+                description: 'Circular brown spots with concentric rings, usually on older leaves first.',
+                treatment: '1. Remove infected leaves immediately\n2. Apply copper-based fungicides weekly\n3. Avoid overhead watering\n4. Improve air circulation',
+                prevention: '1. Rotate crops yearly\n2. Space plants properly\n3. Water at soil level\n4. Use resistant varieties\n5. Clean garden tools regularly',
+                otherPredictions: [
+                    { disease: 'Early Blight', confidence: 87.5 },
+                    { disease: 'Late Blight', confidence: 8.2 },
+                    { disease: 'Bacterial Spot', confidence: 3.1 },
+                    { disease: 'Healthy', confidence: 1.2 }
+                ]
+            },
+            'Tomato___Late_blight': {
+                confidence: 92.3,
+                description: 'Large, water-soaked lesions that turn brown, white mold may appear in humid conditions.',
+                treatment: '1. Apply fungicides immediately\n2. Remove and destroy infected plants\n3. Avoid overhead irrigation\n4. Improve drainage',
+                prevention: '1. Plant resistant varieties\n2. Use drip irrigation\n3. Space plants for air flow\n4. Monitor weather conditions',
+                otherPredictions: [
+                    { disease: 'Late Blight', confidence: 92.3 },
+                    { disease: 'Early Blight', confidence: 5.1 },
+                    { disease: 'Leaf Mold', confidence: 2.3 },
+                    { disease: 'Healthy', confidence: 0.3 }
+                ]
+            },
+            'Tomato___healthy': {
+                confidence: 95.8,
+                description: 'The plant appears healthy with no signs of disease.',
+                treatment: 'Continue regular maintenance and monitoring.',
+                prevention: 'Maintain proper watering, fertilization, and pest control practices.',
+                otherPredictions: [
+                    { disease: 'Healthy', confidence: 95.8 },
+                    { disease: 'Early Blight', confidence: 2.1 },
+                    { disease: 'Bacterial Spot', confidence: 1.5 },
+                    { disease: 'Leaf Mold', confidence: 0.6 }
+                ]
+            }
+        };
+
+        // DOM Elements
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const loading = document.getElementById('loading');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        // State
+        let currentFile = null;
+        let isDragging = false;
+
+        // Event Listeners
+        fileInput.addEventListener('change', handleFileSelect);
+        analyzeBtn.addEventListener('click', handleAnalyze);
+        clearBtn.addEventListener('click', handleClear);
+
+        // Drag and Drop Events
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            if (!isDragging) {
+                isDragging = true;
+                uploadArea.classList.add('drag-active');
+            }
+        });
+
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            isDragging = false;
+            uploadArea.classList.remove('drag-active');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            isDragging = false;
+            uploadArea.classList.remove('drag-active');
+            
+            if (e.dataTransfer.files.length > 0) {
+                handleFileSelect({ target: { files: e.dataTransfer.files } });
+            }
+        });
+
+        // File Handling
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Validate file type
+            if (!file.type.match('image.*')) {
+                alert('Please select an image file (JPG, PNG, etc.)');
+                return;
+            }
+
+            // Validate file size
+            if (file.size > 10 * 1024 * 1024) {
+                alert('File size too large. Maximum size is 10MB');
+                return;
+            }
+
+            currentFile = file;
+
+            // Show preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImage.src = e.target.result;
+                uploadArea.style.display = 'none';
+                previewContainer.style.display = 'block';
+                resultsContainer.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Analyze Image
+        function handleAnalyze() {
+    if (!currentFile) return;
+
+    // Show loading
+    previewContainer.style.display = 'none';
+    loading.style.display = 'block';
+
+    // Prepare form data
+    const formData = new FormData();
+    formData.append("image", currentFile);
+
+    // Send image to backend
+    fetch("/predict", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        /*
+        Expected backend JSON format:
+        {
+          disease: "Tomato___Late_blight",
+          confidence: 92.3,
+          description: "...",
+          treatment: "...",
+          prevention: "...",
+          otherPredictions: [...]
+        }
+        */
+
+        displayResults(data.disease, data);
+
+        loading.style.display = 'none';
+        resultsContainer.style.display = 'block';
+    })
+    .catch(error => {
+        loading.style.display = 'none';
+        alert("Error connecting to AI model. Please try again.");
+        console.error(error);
+    });
+}
+
+
+        // Clear Image
+        function handleClear() {
+            currentFile = null;
+            fileInput.value = '';
+            previewImage.src = '';
+            previewContainer.style.display = 'none';
+            uploadArea.style.display = 'block';
+            resultsContainer.style.display = 'none';
+        }
+
+        // Display Results
+        function displayResults(diseaseName, result) {
+            const diseaseDisplayName = diseaseName.replace('Tomato_', '').replace(/_/g, ' ');
+            const isHealthy = diseaseName === 'Tomato___healthy';
+
+            resultsContainer.innerHTML = `
+                <div class="result-header">
+                    <h2 class="disease-name">${diseaseDisplayName}</h2>
+                    <p>AI Confidence: ${result.confidence}%</p>
+                    <div class="confidence-meter">
+                        <div class="confidence-fill" style="width: ${result.confidence}%">
+                            <div class="confidence-text">${result.confidence}%</div>
+                        </div>
+                    </div>
+                    <p style="color: ${isHealthy ? '#4CAF50' : '#F44336'}; font-weight: bold;">
+                        ${isHealthy ? '✅ Healthy Plant - No Action Required' : '⚠ Disease Detected - Treatment Needed'}
+                    </p>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h4>📝 Description</h4>
+                        <p>${result.description}</p>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h4>💊 Recommended Treatment</h4>
+                        <p>${result.treatment}</p>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h4>🛡 Prevention Measures</h4>
+                        <p>${result.prevention}</p>
+                    </div>
+                </div>
+
+                <div class="other-predictions">
+                    <h4>All Predictions</h4>
+                    <div class="prediction-list">
+                        ${result.otherPredictions.map((pred, index) => `
+                            <div class="prediction-item ${index === 0 ? 'top' : ''}">
+                                <div class="prediction-name">${pred.disease}</div>
+                                <div class="prediction-bar">
+                                    <div class="prediction-fill" style="width: ${pred.confidence}%"></div>
+                                </div>
+                                <div class="prediction-confidence">${pred.confidence}%</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div style="margin-top: 2rem; padding: 1.5rem; background: #e8f5e9; border-radius: 12px;">
+                    <p><strong>💡 Tip:</strong> For confirmed diagnosis, consult with agricultural experts in your area.</p>
+                </div>
+            `;
+        }
+
+        // Initialize with some instructions
+        console.log('Crop Disease Detector initialized');
+        console.log('Upload an image of a crop leaf to get AI analysis');
+    </script>
+</body>
+</html>
