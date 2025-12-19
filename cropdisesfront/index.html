@@ -592,7 +592,43 @@
 
             <!-- Results Container (Initially Hidden) -->
             <div id="resultsContainer" class="results-container" style="display: none;">
-                <!-- Results will be inserted here -->
+                <div class="result-header">
+                    <h2 id="diseaseName">Disease Name</h2>
+                    <p id="confidenceText">AI Confidence: 0%</p>
+                </div>
+
+                <div class="confidence-meter">
+                    <div id="confidenceBar" class="confidence-fill"></div>
+                    <span id="confidenceValue" class="confidence-text">0%</span>
+                </div>
+
+                <p id="statusText" style="text-align: center; margin: 1rem 0; font-weight: bold;"></p>
+
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h4>📝 Description</h4>
+                        <p id="descriptionText">Description not available</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>🌱 Organic Treatment</h4>
+                        <p id="organicText">Organic treatment not available</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>🧪 Chemical Treatment</h4>
+                        <p id="chemicalText">Chemical treatment not available</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>🛡️ Prevention</h4>
+                        <p id="preventionText">Prevention tips not available</p>
+                    </div>
+                </div>
+
+                <div class="other-predictions">
+                    <h4>📊 All Predictions</h4>
+                    <div id="allPredictions" class="prediction-list">
+                        <!-- Predictions will be inserted here -->
+                    </div>
+                </div>
             </div>
 
             <!-- Features Section -->
@@ -653,44 +689,7 @@
 
     <script>
         // Mock data for demonstration
-        const mockPredictions = {
-            'Tomato___Early_blight': {
-                confidence: 87.5,
-                description: 'Circular brown spots with concentric rings, usually on older leaves first.',
-                treatment: '1. Remove infected leaves immediately\n2. Apply copper-based fungicides weekly\n3. Avoid overhead watering\n4. Improve air circulation',
-                prevention: '1. Rotate crops yearly\n2. Space plants properly\n3. Water at soil level\n4. Use resistant varieties\n5. Clean garden tools regularly',
-                otherPredictions: [
-                    { disease: 'Early Blight', confidence: 87.5 },
-                    { disease: 'Late Blight', confidence: 8.2 },
-                    { disease: 'Bacterial Spot', confidence: 3.1 },
-                    { disease: 'Healthy', confidence: 1.2 }
-                ]
-            },
-            'Tomato___Late_blight': {
-                confidence: 92.3,
-                description: 'Large, water-soaked lesions that turn brown, white mold may appear in humid conditions.',
-                treatment: '1. Apply fungicides immediately\n2. Remove and destroy infected plants\n3. Avoid overhead irrigation\n4. Improve drainage',
-                prevention: '1. Plant resistant varieties\n2. Use drip irrigation\n3. Space plants for air flow\n4. Monitor weather conditions',
-                otherPredictions: [
-                    { disease: 'Late Blight', confidence: 92.3 },
-                    { disease: 'Early Blight', confidence: 5.1 },
-                    { disease: 'Leaf Mold', confidence: 2.3 },
-                    { disease: 'Healthy', confidence: 0.3 }
-                ]
-            },
-            'Tomato___healthy': {
-                confidence: 95.8,
-                description: 'The plant appears healthy with no signs of disease.',
-                treatment: 'Continue regular maintenance and monitoring.',
-                prevention: 'Maintain proper watering, fertilization, and pest control practices.',
-                otherPredictions: [
-                    { disease: 'Healthy', confidence: 95.8 },
-                    { disease: 'Early Blight', confidence: 2.1 },
-                    { disease: 'Bacterial Spot', confidence: 1.5 },
-                    { disease: 'Leaf Mold', confidence: 0.6 }
-                ]
-            }
-        };
+        
 
         // DOM Elements
         const fileInput = document.getElementById('fileInput');
@@ -767,45 +766,36 @@
         }
 
         // Analyze Image
-        function handleAnalyze() {
+function handleAnalyze() {
     if (!currentFile) return;
-
-    // Show loading
     previewContainer.style.display = 'none';
     loading.style.display = 'block';
 
-    // Prepare form data
     const formData = new FormData();
     formData.append("image", currentFile);
 
-    // Send image to backend
     fetch("/predict", {
         method: "POST",
         body: formData
     })
     .then(res => res.json())
     .then(data => {
-        /*
-        Expected backend JSON format:
-        {
-          disease: "Tomato___Late_blight",
-          confidence: 92.3,
-          description: "...",
-          treatment: "...",
-          prevention: "...",
-          otherPredictions: [...]
-        }
-        */
-
-        displayResults(data.disease, data);
-
         loading.style.display = 'none';
         resultsContainer.style.display = 'block';
+
+        displayResults(data.disease, {
+            confidence: data.confidence,
+            description: data.treatment.cause,
+            organic: data.treatment.organic,
+            chemical: data.treatment.chemical,
+            prevention: data.treatment.prevention,
+            predictions: data.predictions  // All predictions
+        });
     })
-    .catch(error => {
+    .catch(err => {
         loading.style.display = 'none';
-        alert("Error connecting to AI model. Please try again.");
-        console.error(error);
+        alert("Backend not running or error occurred");
+        console.error(err);
     });
 }
 
@@ -821,61 +811,70 @@
         }
 
         // Display Results
-        function displayResults(diseaseName, result) {
-            const diseaseDisplayName = diseaseName.replace('Tomato_', '').replace(/_/g, ' ');
-            const isHealthy = diseaseName === 'Tomato___healthy';
+       function displayResults(disease, result) {
 
-            resultsContainer.innerHTML = `
-                <div class="result-header">
-                    <h2 class="disease-name">${diseaseDisplayName}</h2>
-                    <p>AI Confidence: ${result.confidence}%</p>
-                    <div class="confidence-meter">
-                        <div class="confidence-fill" style="width: ${result.confidence}%">
-                            <div class="confidence-text">${result.confidence}%</div>
-                        </div>
-                    </div>
-                    <p style="color: ${isHealthy ? '#4CAF50' : '#F44336'}; font-weight: bold;">
-                        ${isHealthy ? '✅ Healthy Plant - No Action Required' : '⚠ Disease Detected - Treatment Needed'}
-                    </p>
-                </div>
+    // 🌿 Disease Name
+    document.getElementById("diseaseName").innerText =
+        `🌱 ${disease.replace(/_/g, " ")}`;
 
-                <div class="info-grid">
-                    <div class="info-card">
-                        <h4>📝 Description</h4>
-                        <p>${result.description}</p>
-                    </div>
-                    
-                    <div class="info-card">
-                        <h4>💊 Recommended Treatment</h4>
-                        <p>${result.treatment}</p>
-                    </div>
-                    
-                    <div class="info-card">
-                        <h4>🛡 Prevention Measures</h4>
-                        <p>${result.prevention}</p>
-                    </div>
-                </div>
+    // 🎯 Confidence
+    document.getElementById("confidenceText").innerText =
+        `🤖 AI Confidence: ${result.confidence}%`;
 
-                <div class="other-predictions">
-                    <h4>All Predictions</h4>
-                    <div class="prediction-list">
-                        ${result.otherPredictions.map((pred, index) => `
-                            <div class="prediction-item ${index === 0 ? 'top' : ''}">
-                                <div class="prediction-name">${pred.disease}</div>
-                                <div class="prediction-bar">
-                                    <div class="prediction-fill" style="width: ${pred.confidence}%"></div>
-                                </div>
-                                <div class="prediction-confidence">${pred.confidence}%</div>
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
+    document.getElementById("confidenceBar").style.width =
+        `${result.confidence}%`;
 
-                <div style="margin-top: 2rem; padding: 1.5rem; background: #e8f5e9; border-radius: 12px;">
-                    <p><strong>💡 Tip:</strong> For confirmed diagnosis, consult with agricultural experts in your area.</p>
-                </div>
-            `;
-        }
+    document.getElementById("confidenceValue").innerText =
+        `${result.confidence}%`;
+
+    // ⚠️ Status Message
+    const statusText = document.getElementById("statusText");
+    if (result.confidence < 60) {
+        statusText.innerHTML =
+            `⚠️ <strong>Low Confidence</strong> – Please upload a clear leaf image 🍃 or Consult agriculture Officer👩‍⚕️`;
+        statusText.style.color = "black";
+    } else {
+        statusText.innerHTML =
+            `🚨 <strong>Disease Detected</strong> – Treatment Recommended`;
+        statusText.style.color = "red";
+    }
+
+    // 📄 Description
+    document.getElementById("descriptionText").innerText =
+        result.description
+            ? `📝 ${result.description}`
+            : "📝 Description not available";
+
+    // 🌱 Organic Treatment
+    document.getElementById("organicText").innerText =
+        result.organic
+            ? `🌱 ${result.organic}`
+            : "🌱 Organic treatment not available";
+
+    // 🧪 Chemical Treatment
+    document.getElementById("chemicalText").innerText =
+        result.chemical
+            ? `🧪 ${result.chemical}`
+            : "🧪 Chemical treatment not available";
+
+    // 🛡️ Prevention
+    document.getElementById("preventionText").innerText =
+        result.prevention
+            ? `🛡️ ${result.prevention}`
+            : "🛡️ Prevention tips not available";
+
+    // 📊 Predictions Section (REAL – No fake values)
+    const predictionsContainer = document.getElementById("allPredictions");
+    predictionsContainer.innerHTML = result.predictions.map((pred, index) => `
+        <div class="prediction-item ${index === 0 ? 'top' : ''}">
+            <div class="prediction-name">${pred.class.replace(/_/g, " ")}</div>
+            <div class="prediction-bar">
+                <div class="prediction-fill" style="width: ${pred.confidence}%"></div>
+            </div>
+            <div>${pred.confidence.toFixed(1)}%</div>
+        </div>
+    `).join('');
+}
 
         // Initialize with some instructions
         console.log('Crop Disease Detector initialized');
