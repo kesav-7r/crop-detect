@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crop Disease Detector | AI for Farmers</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         /* Reset and Base Styles */
         * {
@@ -29,8 +30,15 @@
             background: linear-gradient(135deg, #2E7D32 0%, #4CAF50 100%);
             color: white;
             padding: 2rem 1rem;
-            text-align: center;
             box-shadow: 0 4px 12px rgba(46, 125, 50, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        .header-content {
+            text-align: left;
         }
 
         .header h1 {
@@ -46,12 +54,252 @@
             font-weight: 300;
         }
 
-        /* Main Content */
-        .main-content {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 2rem 1rem;
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-left: auto;
+        }
+
+        .language-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .language-selector label {
+            color: white;
+            font-size: 0.9rem;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .language-selector select {
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: transparent;
+            cursor: pointer;
+            min-width: 120px;
+        }
+
+        .language-selector select:hover {
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .language-selector select:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+        }
+
+        .language-selector select option {
+            background: #2E7D32;
+            color: white;
+        }
+
+        /* Voice Button */
+        .voice-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .voice-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .voice-btn.active {
+            background: rgba(255, 255, 255, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        .voice-btn.listening {
+            background: #f44336;
+            animation: pulse-fast 1s infinite;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            padding: 1rem 1.5rem;
+            border-radius: 25px;
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-tabs a {
+            color: white;
+            text-decoration: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 20px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+            background: transparent;
+        }
+
+        .nav-tabs a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
             width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-tabs a:hover::before {
+            left: 100%;
+        }
+
+        .nav-tabs a:hover, .nav-tabs a.active {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        .nav-tabs a.active {
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Voice Modal */
+        .voice-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .voice-modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .voice-modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .voice-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .voice-modal-header h3 {
+            color: #2E7D32;
+            font-size: 1.5rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .language-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .language-option {
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .language-option:hover {
+            border-color: #4CAF50;
+            background: #f1f8e9;
+        }
+
+        .language-option.selected {
+            border-color: #4CAF50;
+            background: #e8f5e9;
+            color: #2E7D32;
+            font-weight: bold;
+        }
+
+        .voice-instructions {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .voice-instructions h4 {
+            color: #2E7D32;
+            margin-bottom: 0.5rem;
+        }
+
+        .voice-instructions p {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        /* About Project Section */
+        .about-section {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .about-section h3 {
+            color: #2E7D32;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .about-section p {
+            font-size: 1.1rem;
+            color: #666;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
         }
 
         /* Hero */
@@ -301,7 +549,7 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            color: white;
+            color: rgb(21, 20, 20);
             font-weight: bold;
             text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
         }
@@ -318,6 +566,21 @@
             border-radius: 12px;
             padding: 1.5rem;
             border-left: 4px solid #4CAF50;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            background: #f1f8e9;
+        }
+
+        .info-card.speaking {
+            background: #e8f5e9;
+            border-left: 4px solid #2E7D32;
+            animation: cardPulse 1.5s infinite;
         }
 
         .info-card h4 {
@@ -332,6 +595,15 @@
             color: #555;
             line-height: 1.6;
             white-space: pre-line;
+        }
+
+        .speak-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: #4CAF50;
+            opacity: 0.7;
+            font-size: 0.9rem;
         }
 
         .other-predictions {
@@ -352,11 +624,22 @@
             padding: 1rem;
             border-radius: 8px;
             text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .prediction-item:hover {
+            background: #e8f5e9;
         }
 
         .prediction-item.top {
             background: #e8f5e9;
             border: 2px solid #4CAF50;
+        }
+
+        .prediction-item.speaking {
+            background: #c8e6c9;
+            animation: cardPulse 1.5s infinite;
         }
 
         .prediction-name {
@@ -462,9 +745,21 @@
         }
 
         @keyframes pulse {
-            0% { border-color: #4CAF50; }
-            50% { border-color: #81C784; }
-            100% { border-color: #4CAF50; }
+            0% { border-color: #4CAF50; box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4); }
+            70% { border-color: #81C784; box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+            100% { border-color: #4CAF50; box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+        }
+
+        @keyframes pulse-fast {
+            0% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(244, 67, 54, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0); }
+        }
+
+        @keyframes cardPulse {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
         }
 
         /* Error Alert */
@@ -492,6 +787,18 @@
 
         /* Responsive */
         @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .header-controls {
+                margin-left: 0;
+                margin-top: 1rem;
+                width: 100%;
+                justify-content: space-between;
+            }
+            
             .header h1 {
                 font-size: 2rem;
             }
@@ -517,6 +824,10 @@
                 padding: 2rem 1rem;
                 min-height: 250px;
             }
+            
+            .language-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
 
         @media (max-width: 480px) {
@@ -535,6 +846,15 @@
             .browse-btn, .analyze-btn, .clear-btn {
                 width: 100%;
             }
+            
+            .language-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
         }
     </style>
 </head>
@@ -542,20 +862,63 @@
     <div class="app" id="app">
         <!-- Header -->
         <div class="header">
-            <h1>🌿 Crop Disease Detector</h1>
-            <p class="subtitle">Early Detection of Crop Diseases Using Deep Learning</p>
+            <div class="header-content">
+                <h1>🌿 Crop Disease Detector</h1>
+                <p class="subtitle">Early Detection of Crop Diseases Using Deep Learning</p>
+            </div>
+            <div class="header-controls">
+                <div class="language-selector">
+                    <label for="languageSelect">Language:</label>
+                    <select id="languageSelect">
+                        <option value="en">English</option>
+                        <option value="te">Telugu (తెలుగు)</option>
+                        <option value="hi">Hindi (हिन्दी)</option>
+                        <option value="ta">Tamil (தமிழ்)</option>
+                        <option value="ml">Malayalam (മലയാളം)</option>
+                        <option value="kn">Kannada (ಕನ್ನಡ)</option>
+                    </select>
+                </div>
+                <div class="voice-btn" id="voiceBtn" title="Voice Assistance">
+                    <i class="fas fa-volume-up"></i>
+                </div>
+                <nav class="nav-tabs">
+                    <a href="#home" class="active">Home</a>
+                    <a href="#upload">Upload a Leaf</a>
+                    <a href="#requirements">Requirements</a>
+                    <a href="#about">About</a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Voice Modal -->
+        <div class="voice-modal" id="voiceModal">
+            <div class="voice-modal-content">
+                <div class="voice-modal-header">
+                    <h3>Voice Assistance</h3>
+                    <button class="close-modal" id="closeModal">&times;</button>
+                </div>
+                <div id="voiceModalContent">
+                    <!-- Content will be populated by JavaScript -->
+                </div>
+            </div>
         </div>
 
         <!-- Main Content -->
         <main class="main-content">
             <!-- Hero Section -->
-            <div class="hero">
+            <div class="hero" id="home-section">
                 <h2>Protect Your Crops with AI</h2>
                 <p>Upload a leaf image and get instant disease diagnosis, treatment recommendations, and prevention tips.</p>
             </div>
 
+            <!-- About Project Section -->
+            <div class="about-section" id="about-section">
+                <h3>About Project</h3>
+                <p id="about-text">This AI-powered crop disease detection system helps farmers identify plant diseases early using advanced deep learning technology. By analyzing leaf images, the system provides accurate diagnoses and treatment recommendations to prevent crop loss and improve agricultural productivity. The project supports multiple Indian languages to make it accessible to farmers across different regions.</p>
+            </div>
+
             <!-- Upload Section -->
-            <div class="upload-section">
+            <div class="upload-section" id="upload-section">
                 <h3>Upload Leaf Image</h3>
                 <div id="uploadArea" class="upload-area">
                     <div class="upload-icon">📤</div>
@@ -605,19 +968,23 @@
                 <p id="statusText" style="text-align: center; margin: 1rem 0; font-weight: bold;"></p>
 
                 <div class="info-grid">
-                    <div class="info-card">
+                    <div class="info-card" id="descriptionCard">
+                        <span class="speak-icon"><i class="fas fa-volume-up"></i></span>
                         <h4>📝 Description</h4>
                         <p id="descriptionText">Description not available</p>
                     </div>
-                    <div class="info-card">
+                    <div class="info-card" id="organicCard">
+                        <span class="speak-icon"><i class="fas fa-volume-up"></i></span>
                         <h4>🌱 Organic Treatment</h4>
                         <p id="organicText">Organic treatment not available</p>
                     </div>
-                    <div class="info-card">
+                    <div class="info-card" id="chemicalCard">
+                        <span class="speak-icon"><i class="fas fa-volume-up"></i></span>
                         <h4>🧪 Chemical Treatment</h4>
                         <p id="chemicalText">Chemical treatment not available</p>
                     </div>
-                    <div class="info-card">
+                    <div class="info-card" id="preventionCard">
+                        <span class="speak-icon"><i class="fas fa-volume-up"></i></span>
                         <h4>🛡️ Prevention</h4>
                         <p id="preventionText">Prevention tips not available</p>
                     </div>
@@ -659,14 +1026,14 @@
             </div>
 
             <!-- Info Section -->
-            <div class="info-grid">
+            <div class="info-grid" id="requirements-section">
                 <div class="info-card">
                     <h4>🌾 Currently Detecting</h4>
                     <p>• Tomato Diseases (10 types)<br>
-                       • Early & Late Blight<br>
-                       • Bacterial Spot<br>
-                       • Leaf Mold<br>
-                       • Spider Mites<br>
+                       • Cotton Diseases<br>
+                       • Apple Diseases<br>
+                       • Corn Diseases<br>
+                       • Potato Diseases..etc<br>
                        • Healthy Plants</p>
                 </div>
                 <div class="info-card">
@@ -688,8 +1055,231 @@
     </div>
 
     <script>
-        // Mock data for demonstration
-        
+        // Translations
+        const translations = {
+            en: {
+                title: "🌿 Crop Disease Detector",
+                subtitle: "Early Detection of Crop Diseases Using Deep Learning",
+                heroTitle: "Protect Your Crops with AI",
+                heroDesc: "Upload a leaf image and get instant disease diagnosis, treatment recommendations, and prevention tips.",
+                uploadTitle: "Upload Leaf Image",
+                dragDrop: "Drag & Drop your image here",
+                orClick: "or click to browse files",
+                browseFiles: "Browse Files",
+                supports: "Supports: JPG, PNG, JPEG, GIF",
+                maxSize: "Maximum size: 10MB",
+                imagePreview: "Image Preview",
+                analyzeAI: "Analyze with AI",
+                clearImage: "Clear Image",
+                analyzing: "Analyzing your image with AI...",
+                diseaseName: "Disease Name",
+                aiConfidence: "AI Confidence",
+                lowConfidence: "Low Confidence – Please upload a clear leaf image 🍃 or Consult agriculture Officer👩‍⚕️",
+                diseaseDetected: "Disease Detected – Treatment Recommended",
+                description: "Description",
+                organic: "Organic Treatment",
+                chemical: "Chemical Treatment",
+                prevention: "Prevention",
+                notAvailable: "not available",
+                allPredictions: "All Predictions",
+                footer: "🌿 Crop Disease Detection System | Powered by Deep Learning | For Farmers Worldwide 🌿",
+                disclaimer: "Note: This is a prototype system. For agricultural decisions, consult with experts.",
+                voiceInstructions: "Click on any disease information card to hear it read aloud. First, select your preferred language for voice output.",
+                selectLanguage: "Select Language for Voice",
+                voiceGuide: "Voice Guide",
+                howToUse: "How to use Voice Assistance:",
+                step1: "1. Select your preferred language",
+                step2: "2. Click the voice button again to close",
+                step3: "3. Click on any information card to hear it spoken",
+                clickToHear: "Click to hear"
+            },
+            te: {
+                title: "🌿 పంట రోగ నిర్ధారణ",
+                subtitle: "డీప్ లెర్నింగ్ ఉపయోగించి పంట రోగాల శీఘ్ర నిర్ధారణ",
+                heroTitle: "AIతో మీ పంటలను రక్షించండి",
+                heroDesc: "ఆకు చిత్రాన్ని అప్‌లోడ్ చేసి, తక్షణ రోగ నిర్ధారణ, చికిత్స సిఫార్సులు మరియు నివారణ చిట్కాలను పొందండి.",
+                uploadTitle: "ఆకు చిత్రాన్ని అప్‌లోడ్ చేయండి",
+                dragDrop: "మీ చిత్రాన్ని ఇక్కడ డ్రాగ్ & డ్రాప్ చేయండి",
+                orClick: "లేదా ఫైళ్ళను బ్రౌజ్ చేయడానికి క్లిక్ చేయండి",
+                browseFiles: "ఫైళ్ళను బ్రౌజ్ చేయండి",
+                supports: "మద్దతు: JPG, PNG, JPEG, GIF",
+                maxSize: "గరిష్ట పరిమాణం: 10MB",
+                imagePreview: "చిత్ర ప్రివ్యూ",
+                analyzeAI: "AIతో విశ్లేషించండి",
+                clearImage: "చిత్రాన్ని క్లియర్ చేయండి",
+                analyzing: "AIతో మీ చిత్రాన్ని విశ్లేషిస్తోంది...",
+                diseaseName: "రోగం పేరు",
+                aiConfidence: "AI నమ్మకం",
+                lowConfidence: "తక్కువ నమ్మకం – దయచేసి స్పష్టమైన ఆకు చిత్రాన్ని అప్‌లోడ్ చేయండి 🍃 లేదా వ్యవసాయ అధికారిని సంప్రదించండి👩‍⚕️",
+                diseaseDetected: "రోగం కనుగొనబడింది – చికిత్స సిఫార్సు చేయబడింది",
+                description: "వివరణ",
+                organic: "సేంద్రియ చికిత్స",
+                chemical: "రసాయన చికిత్స",
+                prevention: "నివారణ",
+                notAvailable: "అందుబాటులో లేదు",
+                allPredictions: "అన్ని అంచనాలు",
+                footer: "🌿 పంట రోగ నిర్ధారణ వ్యవస్థ | డీప్ లెర్నింగ్ ద్వారా శక్తిమంతం | ప్రపంచవ్యాప్తంగా రైతుల కోసం 🌿",
+                disclaimer: "గమనిక: ఇది ప్రోటోటైప్ వ్యవస్థ. వ్యవసాయ నిర్ణయాల కోసం, నిపుణులతో సంప్రదించండి.",
+                voiceInstructions: "ఏదైనా రోగ సమాచారం కార్డ్‌పై క్లిక్ చేసి వినండి. ముందుగా, వాయిస్ అవుట్‌పుట్ కోసం మీకు నచ్చిన భాషను ఎంచుకోండి.",
+                selectLanguage: "వాయిస్ కోసం భాషను ఎంచుకోండి",
+                voiceGuide: "వాయిస్ గైడ్",
+                howToUse: "వాయిస్ సహాయాన్ని ఎలా ఉపయోగించాలి:",
+                step1: "1. మీకు నచ్చిన భాషను ఎంచుకోండి",
+                step2: "2. మూసివేయడానికి వాయిస్ బటన్‌పై మళ్లీ క్లిక్ చేయండి",
+                step3: "3. ఏదైనా సమాచార కార్డ్‌పై క్లిక్ చేసి వినండి",
+                clickToHear: "వినడానికి క్లిక్ చేయండి"
+            },
+            hi: {
+                title: "🌿 फसल रोग डिटेक्टर",
+                subtitle: "डीप लर्निंग का उपयोग करके फसल रोगों का प्रारंभिक पता लगाना",
+                heroTitle: "AI के साथ अपनी फसलों की रक्षा करें",
+                heroDesc: "एक पत्ती की छवि अपलोड करें और तत्काल रोग निदान, उपचार सिफारिशें और रोकथाम युक्तियाँ प्राप्त करें।",
+                uploadTitle: "पत्ती की छवि अपलोड करें",
+                dragDrop: "अपनी छवि को यहाँ खींचें और छोड़ें",
+                orClick: "या फ़ाइलों को ब्राउज़ करने के लिए क्लिक करें",
+                browseFiles: "फ़ाइलें ब्राउज़ करें",
+                supports: "समर्थित: JPG, PNG, JPEG, GIF",
+                maxSize: "अधिकतम आकार: 10MB",
+                imagePreview: "छवि पूर्वावलोकन",
+                analyzeAI: "AI के साथ विश्लेषण करें",
+                clearImage: "छवि साफ़ करें",
+                analyzing: "AI के साथ आपकी छवि का विश्लेषण किया जा रहा है...",
+                diseaseName: "रोग का नाम",
+                aiConfidence: "AI विश्वास",
+                lowConfidence: "कम विश्वास – कृपया एक स्पष्ट पत्ती की छवि अपलोड करें 🍃 या कृषि अधिकारी से सलाह लें👩‍⚕️",
+                diseaseDetected: "रोग का पता चला – उपचार की सिफारिश की गई",
+                description: "विवरण",
+                organic: "जैविक उपचार",
+                chemical: "रासायनिक उपचार",
+                prevention: "रोकथाम",
+                notAvailable: "उपलब्ध नहीं",
+                allPredictions: "सभी भविष्यवाणियाँ",
+                footer: "🌿 फसल रोग निदान प्रणाली | डीप लर्निंग द्वारा संचालित | विश्वभर के किसानों के लिए 🌿",
+                disclaimer: "नोट: यह एक प्रोटोटाइप प्रणाली है। कृषि निर्णयों के लिए, विशेषज्ञों से सलाह लें।",
+                voiceInstructions: "किसी भी रोग सूचना कार्ड पर क्लिक करके उसे सुनें। सबसे पहले, वॉयस आउटपुट के लिए अपनी पसंदीदा भाषा चुनें।",
+                selectLanguage: "वॉयस के लिए भाषा चुनें",
+                voiceGuide: "वॉयस गाइड",
+                howToUse: "वॉयस सहायता का उपयोग कैसे करें:",
+                step1: "1. अपनी पसंदीदा भाषा चुनें",
+                step2: "2. बंद करने के लिए वॉयस बटन पर फिर से क्लिक करें",
+                step3: "3. किसी भी सूचना कार्ड पर क्लिक करके सुनें",
+                clickToHear: "सुनने के लिए क्लिक करें"
+            },
+            ta: {
+                title: "🌿 பயிர் நோய் கண்டறிவு",
+                subtitle: "டீப் லேர்னிங் பயன்படுத்தி பயிர் நோய்களின் ஆரம்ப கண்டறிதல்",
+                heroTitle: "AI உடன் உங்கள் பயிர்களை பாதுகாத்துக் கொள்ளுங்கள்",
+                heroDesc: "ஒரு இலை படத்தை பதிவேற்றம் செய்து, உடனடியாக நோய் கண்டறிதல், சிகிச்சை பரிந்துரைகள் மற்றும் தடுப்பு குறிப்புகளைப் பெறுங்கள்.",
+                uploadTitle: "இலை படத்தை பதிவேற்றம் செய்யுங்கள்",
+                dragDrop: "உங்கள் படத்தை இங்கே இழுக்கவும் விட்டுவிடுங்கள்",
+                orClick: "அல்லது கோப்புகளை உலாவுவதற்கு கிளிக் செய்யுங்கள்",
+                browseFiles: "கோப்புகளை உலாவுங்கள்",
+                supports: "ஆதரிக்கப்படுகிறது: JPG, PNG, JPEG, GIF",
+                maxSize: "அதிகபட்ச அளவு: 10MB",
+                imagePreview: "பட முன்னோட்டம்",
+                analyzeAI: "AI உடன் பகுப்பாய்வு செய்யுங்கள்",
+                clearImage: "படத்தை அழிக்கவும்",
+                analyzing: "AI உடன் உங்கள் படத்தை பகுப்பாய்வு செய்கிறது...",
+                diseaseName: "நோய் பெயர்",
+                aiConfidence: "AI நம்பிக்கை",
+                lowConfidence: "குறைந்த நம்பிக்கை – தயவுசெய்து ஒரு தெளிவான இலை படத்தை பதிவேற்றம் செய்யுங்கள் 🍃 அல்லது விவசாய அதிகாரியை அணுகுங்கள்👩‍⚕️",
+                diseaseDetected: "நோய் கண்டறியப்பட்டது – சிகிச்சை பரிந்துரைக்கப்படுகிறது",
+                description: "விளக்கம்",
+                organic: "இயற்கை சிகிச்சை",
+                chemical: "ரசாயன சிகிச்சை",
+                prevention: "தடுப்பு",
+                notAvailable: "கிடைக்கவில்லை",
+                allPredictions: "அனைத்து கணிப்புகளும்",
+                footer: "🌿 பயிர் நோய் கண்டறிதல் அமைப்பு | டீப் லேர்னிங் மூலம் இயக்கப்படுகிறது | உலகெங்கும் விவசாயிகளுக்கு 🌿",
+                disclaimer: "குறிப்பு: இது ஒரு முன்மாதிரி அமைப்பு. விவசாய முடிவுகளுக்கு, நிபுணர்களை அணுகுங்கள்.",
+                voiceInstructions: "எந்தவொரு நோய் தகவல் அட்டையையும் கிளிக் செய்து கேட்கவும். முதலில், குரல் வெளியீட்டிற்கு உங்களுக்கு விருப்பமான மொழியைத் தேர்ந்தெடுக்கவும்.",
+                selectLanguage: "குரலுக்கான மொழியைத் தேர்ந்தெடுக்கவும்",
+                voiceGuide: "குரல் வழிகாட்டி",
+                howToUse: "குரல் உதவியை எவ்வாறு பயன்படுத்துவது:",
+                step1: "1. உங்களுக்கு விருப்பமான மொழியைத் தேர்ந்தெடுக்கவும்",
+                step2: "2. மூடுவதற்கு குரல் பொத்தானை மீண்டும் கிளிக் செய்யவும்",
+                step3: "3. எந்தவொரு தகவல் அட்டையையும் கிளிக் செய்து கேட்கவும்",
+                clickToHear: "கேட்க கிளிக் செய்யவும்"
+            },
+            ml: {
+                title: "🌿 വിള നോയ് കണ്ടെത്തൽ",
+                subtitle: "ഡീപ് ലേർണിംഗ് ഉപയോഗിച്ച് വിളകളിലെ നോയ്ക്കളുടെ ആദ്യകാല കണ്ടെത്തൽ",
+                heroTitle: "AI ഉപയോഗിച്ച് നിങ്ങളുടെ വിളകൾ സംരക്ഷിക്കുക",
+                heroDesc: "ഒരു ഇലയുടെ ചിത്രം അപ്‌ലോഡ് ചെയ്ത്, ഉടനടി നോയ് കണ്ടെത്തൽ, ചികിത്സാ ശുപാർശകൾ, തടയൽ നുറുങ്ങുകൾ എന്നിവ നേടുക.",
+                uploadTitle: "ഇലയുടെ ചിത്രം അപ്‌ലോഡ് ചെയ്യുക",
+                dragDrop: "നിങ്ങളുടെ ചിത്രം ഇവിടെ വലിച്ചിടുക",
+                orClick: "അല്ലെങ്കിൽ ഫയലുകൾ ബ്രൗസ് ചെയ്യാൻ ക്ലിക്ക് ചെയ്യുക",
+                browseFiles: "ഫയലുകൾ ബ്രൗസ് ചെയ്യുക",
+                supports: "പിന്തുണയ്ക്കുന്നു: JPG, PNG, JPEG, GIF",
+                maxSize: "പരമാവധി വലുപ്പം: 10MB",
+                imagePreview: "ചിത്ര പ്രിവ്യൂ",
+                analyzeAI: "AI ഉപയോഗിച്ച് വിശകലനം ചെയ്യുക",
+                clearImage: "ചിത്രം മായ്ക്കുക",
+                analyzing: "AI ഉപയോഗിച്ച് നിങ്ങളുടെ ചിത്രം വിശകലനം ചെയ്യുന്നു...",
+                diseaseName: "നോയ് പേര്",
+                aiConfidence: "AI വിശ്വാസം",
+                lowConfidence: "കുറഞ്ഞ വിശ്വാസം – ദയവായി ഒരു വ്യക്തമായ ഇല ചിത്രം അപ്‌ലോഡ് ചെയ്യുക 🍃 അല്ലെങ്കിൽ കൃഷി ഉദ്യോഗസ്ഥനെ സമീപിക്കുക👩‍⚕️",
+                diseaseDetected: "നോയ് കണ്ടെത്തി – ചികിത്സ ശുപാർശ ചെയ്യുന്നു",
+                description: "വിവരണം",
+                organic: "ജൈവ ചികിത്സ",
+                chemical: "രാസ ചികിത്സ",
+                prevention: "തടയൽ",
+                notAvailable: "ലഭ്യമല്ല",
+                allPredictions: "എല്ലാ പ്രവചനങ്ങളും",
+                footer: "🌿 വിള നോയ് കണ്ടെത്തൽ സംവിധാനം | ഡീപ് ലേർണിംഗ് ശക്തിപ്പെടുത്തുന്നു | ലോകമെമ്പാടുമുള്ള കർഷകർക്ക് 🌿",
+                disclaimer: "കുറിപ്പ്: ഇത് ഒരു പ്രോട്ടോടൈപ്പ് സംവിധാനമാണ്. കൃഷി തീരുമാനങ്ങൾക്ക്, വിദഗ്ധരെ സമീപിക്കുക.",
+                voiceInstructions: "ഏതെങ്കിലും രോഗ വിവര കാർഡിൽ ക്ലിക്ക് ചെയ്ത് കേൾക്കുക. ആദ്യം, വോയ്സ് ഔട്ട്പുട്ടിനായി നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന ഭാഷ തിരഞ്ഞെടുക്കുക.",
+                selectLanguage: "വോയ്സിനായി ഭാഷ തിരഞ്ഞെടുക്കുക",
+                voiceGuide: "വോയ്സ് ഗൈഡ്",
+                howToUse: "വോയ്സ് സഹായം എങ്ങനെ ഉപയോഗിക്കാം:",
+                step1: "1. നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഭാഷ തിരഞ്ഞെടുക്കുക",
+                step2: "2. അടയ്ക്കാൻ വോയ്സ് ബട്ടൺ വീണ്ടും ക്ലിക്ക് ചെയ്യുക",
+                step3: "3. ഏതെങ്കിലും വിവര കാർഡിൽ ക്ലിക്ക് ചെയ്ത് കേൾക്കുക",
+                clickToHear: "കേൾക്കാൻ ക്ലിക്ക് ചെയ്യുക"
+            },
+            kn: {
+                title: "🌿 ಬೆಳೆ ರೋಗ ಕಂಡುಹಿಡಿಯುವುದು",
+                subtitle: "ಡೀಪ್ ಲರ್ನಿಂಗ್ ಬಳಸಿ ಬೆಳೆ ರೋಗಗಳ ಪ್ರಾರಂಭಿಕ ಕಂಡುಹಿಡಿಯುವಿಕೆ",
+                heroTitle: "AI ನೊಂದಿಗೆ ನಿಮ್ಮ ಬೆಳೆಗಳನ್ನು ರಕ್ಷಿಸಿ",
+                heroDesc: "ಒಂದು ಎಲೆಯ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ ಮತ್ತು ತತ್ಕ್ಷಣ ರೋಗ ನಿರ್ಧಾರ, ಚಿಕಿತ್ಸಾ ಸಲಹೆಗಳು ಮತ್ತು ತಡೆಯುವ ಟಿಪ್ಸ್‌ಗಳನ್ನು ಪಡೆಯಿರಿ.",
+                uploadTitle: "ಎಲೆಯ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+                dragDrop: "ನಿಮ್ಮ ಚಿತ್ರವನ್ನು ಇಲ್ಲಿ ಎಳೆದು ಬಿಡಿ",
+                orClick: "ಅಥವಾ ಫೈಲ್‌ಗಳನ್ನು ಬ್ರೌಸ್ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ",
+                browseFiles: "ಫೈಲ್‌ಗಳನ್ನು ಬ್ರೌಸ್ ಮಾಡಿ",
+                supports: "ಬೆಂಬಲಿಸುತ್ತದೆ: JPG, PNG, JPEG, GIF",
+                maxSize: "ಗರಿಷ್ಠ ಗಾತ್ರ: 10MB",
+                imagePreview: "ಚಿತ್ರ ಪೂರ್ವವೀಕ್ಷಣೆ",
+                analyzeAI: "AI ನೊಂದಿಗೆ ವಿಶ್ಲೇಷಿಸಿ",
+                clearImage: "ಚಿತ್ರವನ್ನು ತೆರವುಗೊಳಿಸಿ",
+                analyzing: "AI ನೊಂದಿಗೆ ನಿಮ್ಮ ಚಿತ್ರವನ್ನು ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತಿದೆ...",
+                diseaseName: "ರೋಗದ ಹೆಸರು",
+                aiConfidence: "AI ನಂಬಿಕೆ",
+                lowConfidence: "ಕಡಿಮೆ ನಂಬಿಕೆ – ದಯವಿಟ್ಟು ಒಂದು ಸ್ಪಷ್ಟ ಎಲೆ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ 🍃 ಅಥವಾ ಕೃಷಿ ಅಧಿಕಾರಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ👩‍⚕️",
+                diseaseDetected: "ರೋಗ ಕಂಡುಬಂದಿದೆ – ಚಿಕಿತ್ಸೆ ಸಲಹೆ ಮಾಡಲಾಗಿದೆ",
+                description: "ವಿವರಣೆ",
+                organic: "ಸಾವಯವ ಚಿಕಿತ್ಸೆ",
+                chemical: "ರಾಸಾಯನಿಕ ಚಿಕಿತ್ಸೆ",
+                prevention: "ತಡೆಯುವಿಕೆ",
+                notAvailable: "ಲಭ್ಯವಿಲ್ಲ",
+                allPredictions: "ಎಲ್ಲಾ ಅಂದಾಜುಗಳು",
+                footer: "🌿 ಬೆಳೆ ರೋಗ ಕಂಡುಹಿಡಿಯುವ ಸಿಸ್ಟಮ್ | ಡೀಪ್ ಲರ್ನಿಂಗ್ ನಿಂದ ಶಕ್ತಿಯುತ | ಜಗತ್ತಿನಾದ್ಯಂತ ಕೃಷಿಕರಿಗೆ 🌿",
+                disclaimer: "ಸೂಚನೆ: ಇದು ಒಂದು ಪ್ರೋಟೋಟೈಪ್ ಸಿಸ್ಟಮ್. ಕೃಷಿ ನಿರ್ಣಯಗಳಿಗೆ, ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+                voiceInstructions: "ಯಾವುದೇ ರೋಗ ಮಾಹಿತಿ ಕಾರ್ಡ್ ಅನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ ಅದನ್ನು ಕೇಳಿ. ಮೊದಲು, ಧ್ವನಿ ಔಟ್ಪುಟ್‌ಗಾಗಿ ನಿಮ್ಮ ಆದ್ಯತೆಯ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+                selectLanguage: "ಧ್ವನಿಗಾಗಿ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+                voiceGuide: "ಧ್ವನಿ ಮಾರ್ಗದರ್ಶಿ",
+                howToUse: "ಧ್ವನಿ ಸಹಾಯವನ್ನು ಹೇಗೆ ಬಳಸುವುದು:",
+                step1: "1. ನಿಮ್ಮ ಆದ್ಯತೆಯ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+                step2: "2. ಮುಚ್ಚಲು ಧ್ವನಿ ಬಟನ್ ಅನ್ನು ಮತ್ತೆ ಕ್ಲಿಕ್ ಮಾಡಿ",
+                step3: "3. ಯಾವುದೇ ಮಾಹಿತಿ ಕಾರ್ಡ್ ಅನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ ಕೇಳಿ",
+                clickToHear: "ಕೇಳಲು ಕ್ಲಿಕ್ ಮಾಡಿ"
+            }
+        };
+
+        // Current language
+        let currentLang = 'en';
+        let voiceLang = 'en'; // Separate language for voice
+        let isSpeaking = false;
+        let currentSpeech = null;
 
         // DOM Elements
         const fileInput = document.getElementById('fileInput');
@@ -700,15 +1290,297 @@
         const clearBtn = document.getElementById('clearBtn');
         const loading = document.getElementById('loading');
         const resultsContainer = document.getElementById('resultsContainer');
+        const languageSelect = document.getElementById('languageSelect');
+        const voiceBtn = document.getElementById('voiceBtn');
+        const voiceModal = document.getElementById('voiceModal');
+        const closeModal = document.getElementById('closeModal');
+        const voiceModalContent = document.getElementById('voiceModalContent');
 
         // State
         let currentFile = null;
         let isDragging = false;
 
+        // Initialize voice functionality
+        function initVoice() {
+            // Check browser support
+            if (!('speechSynthesis' in window)) {
+                voiceBtn.style.display = 'none';
+                console.warn('Speech synthesis not supported');
+                return;
+            }
+
+            // Voice button click
+            voiceBtn.addEventListener('click', toggleVoiceModal);
+
+            // Close modal
+            closeModal.addEventListener('click', closeVoiceModal);
+
+            // Close modal when clicking outside
+            voiceModal.addEventListener('click', (e) => {
+                if (e.target === voiceModal) {
+                    closeVoiceModal();
+                }
+            });
+
+            // Set up voice card click listeners
+            setupVoiceCardListeners();
+        }
+
+        // Setup voice card listeners
+        function setupVoiceCardListeners() {
+            const voiceCards = ['descriptionCard', 'organicCard', 'chemicalCard', 'preventionCard'];
+            
+            voiceCards.forEach(cardId => {
+                const card = document.getElementById(cardId);
+                if (card) {
+                    card.addEventListener('click', () => {
+                        const text = card.querySelector('p').textContent;
+                        const title = card.querySelector('h4').textContent;
+                        speakText(`${title}. ${text}`);
+                        
+                        // Add visual feedback
+                        card.classList.add('speaking');
+                        setTimeout(() => {
+                            card.classList.remove('speaking');
+                        }, 2000);
+                    });
+                }
+            });
+        }
+
+        // Toggle voice modal
+        function toggleVoiceModal() {
+            if (voiceModal.classList.contains('active')) {
+                closeVoiceModal();
+            } else {
+                openVoiceModal();
+            }
+        }
+
+        // Open voice modal
+        function openVoiceModal() {
+            const t = translations[currentLang];
+            
+            voiceModalContent.innerHTML = `
+                <div class="voice-instructions">
+                    <h4>${t.voiceGuide}</h4>
+                    <p>${t.voiceInstructions}</p>
+                </div>
+                
+                <h4>${t.selectLanguage}</h4>
+                <div class="language-options">
+                    <div class="language-option ${voiceLang === 'en' ? 'selected' : ''}" data-lang="en">
+                        English
+                    </div>
+                    <div class="language-option ${voiceLang === 'te' ? 'selected' : ''}" data-lang="te">
+                        తెలుగు
+                    </div>
+                    <div class="language-option ${voiceLang === 'hi' ? 'selected' : ''}" data-lang="hi">
+                        हिन्दी
+                    </div>
+                    <div class="language-option ${voiceLang === 'ta' ? 'selected' : ''}" data-lang="ta">
+                        தமிழ்
+                    </div>
+                    <div class="language-option ${voiceLang === 'ml' ? 'selected' : ''}" data-lang="ml">
+                        മലയാളം
+                    </div>
+                    <div class="language-option ${voiceLang === 'kn' ? 'selected' : ''}" data-lang="kn">
+                        ಕನ್ನಡ
+                    </div>
+                </div>
+                
+                <div class="voice-instructions">
+                    <h4>${t.howToUse}</h4>
+                    <p>${t.step1}<br>${t.step2}<br>${t.step3}</p>
+                    <p><strong>${t.clickToHear}:</strong> ${t.description}, ${t.organic}, ${t.chemical}, ${t.prevention}</p>
+                </div>
+            `;
+            
+            // Add click listeners to language options
+            document.querySelectorAll('.language-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    voiceLang = option.getAttribute('data-lang');
+                    
+                    // Update selected state
+                    document.querySelectorAll('.language-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    option.classList.add('selected');
+                    
+                    // Speak confirmation in selected language
+                    const langNames = {
+                        en: "English",
+                        te: "Telugu",
+                        hi: "Hindi",
+                        ta: "Tamil",
+                        ml: "Malayalam",
+                        kn: "Kannada"
+                    };
+                    speakText(`Voice language set to ${langNames[voiceLang]}. Click on any information card to hear it.`);
+                });
+            });
+            
+            voiceModal.classList.add('active');
+            voiceBtn.classList.add('active');
+            
+            // Speak instructions
+            speakText(t.voiceInstructions);
+        }
+
+        // Close voice modal
+        function closeVoiceModal() {
+            voiceModal.classList.remove('active');
+            voiceBtn.classList.remove('active');
+            stopSpeaking();
+        }
+
+        // Speak text
+        function speakText(text) {
+            if (isSpeaking) {
+                stopSpeaking();
+            }
+            
+            isSpeaking = true;
+            voiceBtn.classList.add('listening');
+            
+            currentSpeech = new SpeechSynthesisUtterance(text);
+            
+            // Set language based on voiceLang
+            const langCodes = {
+                en: 'en-US',
+                te: 'te-IN',
+                hi: 'hi-IN',
+                ta: 'ta-IN',
+                ml: 'ml-IN',
+                kn: 'kn-IN'
+            };
+            
+            currentSpeech.lang = langCodes[voiceLang] || 'en-US';
+            currentSpeech.rate = 0.9;
+            currentSpeech.pitch = 1;
+            currentSpeech.volume = 1;
+            
+            currentSpeech.onend = () => {
+                isSpeaking = false;
+                voiceBtn.classList.remove('listening');
+            };
+            
+            currentSpeech.onerror = (error) => {
+                console.error('Speech synthesis error:', error);
+                isSpeaking = false;
+                voiceBtn.classList.remove('listening');
+            };
+            
+            speechSynthesis.speak(currentSpeech);
+        }
+
+        // Stop speaking
+        function stopSpeaking() {
+            if (isSpeaking && speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+                isSpeaking = false;
+                voiceBtn.classList.remove('listening');
+            }
+        }
+
+        // Language change function
+        async function changeLanguage(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+
+            // Update header
+            document.querySelector('.header h1').innerText = t.title;
+            document.querySelector('.subtitle').innerText = t.subtitle;
+
+            // Update hero
+            document.querySelector('.hero h2').innerText = t.heroTitle;
+            document.querySelector('.hero p').innerText = t.heroDesc;
+
+            // Update about section
+            const aboutOriginal = "This AI-powered crop disease detection system helps farmers identify plant diseases early using advanced deep learning technology. By analyzing leaf images, the system provides accurate diagnoses and treatment recommendations to prevent crop loss and improve agricultural productivity. The project supports multiple Indian languages to make it accessible to farmers across different regions.";
+            if (lang !== 'en') {
+                try {
+                    const translatedAbout = await translateText(aboutOriginal, lang);
+                    document.getElementById('about-text').innerText = translatedAbout;
+                } catch (error) {
+                    document.getElementById('about-text').innerText = aboutOriginal;
+                }
+            } else {
+                document.getElementById('about-text').innerText = aboutOriginal;
+            }
+
+            // Update upload section
+            document.querySelector('.upload-section h3').innerText = t.uploadTitle;
+            document.querySelector('.upload-area h4').innerText = t.dragDrop;
+            document.querySelector('.upload-subtitle').innerText = t.orClick;
+            document.querySelector('.browse-btn').innerText = t.browseFiles;
+            document.querySelector('.file-info p:first-child').innerText = t.supports;
+            document.querySelector('.file-info p:last-child').innerText = t.maxSize;
+
+            // Update preview
+            document.querySelector('.preview-header h4').innerText = t.imagePreview;
+            document.getElementById('analyzeBtn').innerText = t.analyzeAI;
+            document.getElementById('clearBtn').innerText = t.clearImage;
+
+            // Update loading
+            document.querySelector('.loading p').innerText = t.analyzing;
+
+            // Update results headers (if visible)
+            const infoCards = document.querySelectorAll('.info-card h4');
+            if (infoCards.length > 0) {
+                infoCards[0].innerHTML = `📝 ${t.description}`;
+                infoCards[1].innerHTML = `🌱 ${t.organic}`;
+                infoCards[2].innerHTML = `🧪 ${t.chemical}`;
+                infoCards[3].innerHTML = `🛡️ ${t.prevention}`;
+            }
+
+            const allPredictionsHeader = document.querySelector('.other-predictions h4');
+            if (allPredictionsHeader) {
+                allPredictionsHeader.innerHTML = `📊 ${t.allPredictions}`;
+            }
+
+            // Update footer
+            document.querySelector('.footer p:first-child').innerText = t.footer;
+            document.querySelector('.footer .disclaimer').innerText = t.disclaimer;
+        }
+
+        // Translate text using backend
+        async function translateText(text, lang) {
+            try {
+                const response = await fetch('/translate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text, language: lang }),
+                });
+                const data = await response.json();
+                return data.translated;
+            } catch (error) {
+                console.error('Translation failed:', error);
+                return text; // Fallback to original
+            }
+        }
+
         // Event Listeners
         fileInput.addEventListener('change', handleFileSelect);
         analyzeBtn.addEventListener('click', handleAnalyze);
         clearBtn.addEventListener('click', handleClear);
+        languageSelect.addEventListener('change', (e) => changeLanguage(e.target.value));
+
+        // Tab navigation
+        document.querySelectorAll('.nav-tabs a').forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = e.target.getAttribute('href');
+                const element = document.querySelector(target + '-section') || document.querySelector('.hero');
+                element.scrollIntoView({ behavior: 'smooth' });
+                
+                // Update active tab
+                document.querySelectorAll('.nav-tabs a').forEach(t => t.classList.remove('active'));
+                e.target.classList.add('active');
+            });
+        });
 
         // Drag and Drop Events
         uploadArea.addEventListener('dragover', (e) => {
@@ -766,39 +1638,47 @@
         }
 
         // Analyze Image
-function handleAnalyze() {
-    if (!currentFile) return;
-    previewContainer.style.display = 'none';
-    loading.style.display = 'block';
+        function handleAnalyze() {
+            if (!currentFile) return;
+            previewContainer.style.display = 'none';
+            loading.style.display = 'block';
 
-    const formData = new FormData();
-    formData.append("image", currentFile);
+            const formData = new FormData();
+            formData.append("image", currentFile);
 
-    fetch("/predict", {
-        method: "POST",
-        body: formData
-    })
-    .then(res => res.json())
-    .then(data => {
-        loading.style.display = 'none';
-        resultsContainer.style.display = 'block';
+            fetch("/predict", {
+                method: "POST",
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                loading.style.display = 'none';
+                resultsContainer.style.display = 'block';
 
-        displayResults(data.disease, {
-            confidence: data.confidence,
-            description: data.treatment.cause,
-            organic: data.treatment.organic,
-            chemical: data.treatment.chemical,
-            prevention: data.treatment.prevention,
-            predictions: data.predictions  // All predictions
-        });
-    })
-    .catch(err => {
-        loading.style.display = 'none';
-        alert("Backend not running or error occurred");
-        console.error(err);
-    });
-}
-
+                if (data.message) {
+                    // Handle special case for non-leaf images
+                    displayMessage(data.message);
+                } else {
+                    // Normal disease detection result
+                    displayResults(data.disease, {
+                        confidence: data.confidence,
+                        description: data.treatment.cause,
+                        organic: data.treatment.organic,
+                        chemical: data.treatment.chemical,
+                        prevention: data.treatment.prevention,
+                        predictions: data.predictions  // All predictions
+                    });
+                    
+                    // Setup voice for new results
+                    setupVoiceCardListeners();
+                }
+            })
+            .catch(err => {
+                loading.style.display = 'none';
+                alert("Backend not running or error occurred");
+                console.error(err);
+            });
+        }
 
         // Clear Image
         function handleClear() {
@@ -808,77 +1688,135 @@ function handleAnalyze() {
             previewContainer.style.display = 'none';
             uploadArea.style.display = 'block';
             resultsContainer.style.display = 'none';
+            stopSpeaking();
+        }
+
+        // Display Message (for non-leaf images)
+        function displayMessage(message) {
+            const t = translations[currentLang];
+
+            // 🌿 Disease Name - show the message
+            document.getElementById("diseaseName").innerText = `🌿 ${message}`;
+
+            // Hide confidence elements
+            document.getElementById("confidenceText").style.display = 'none';
+            document.getElementById("confidenceBar").style.display = 'none';
+            document.getElementById("confidenceValue").style.display = 'none';
+
+            // ⚠️ Status Message
+            const statusText = document.getElementById("statusText");
+            statusText.innerHTML = `ℹ️ Please upload a clear image of a crop leaf`;
+            statusText.style.color = "blue";
+
+            // Hide treatment sections
+            document.getElementById("descriptionText").style.display = 'none';
+            document.getElementById("organicText").style.display = 'none';
+            document.getElementById("chemicalText").style.display = 'none';
+            document.getElementById("preventionText").style.display = 'none';
+
+            // Show predictions but indicate it's not a leaf
+            const predictionsContainer = document.getElementById("allPredictions");
+            predictionsContainer.innerHTML = `
+                <div class="prediction-item top">
+                    <div class="prediction-name">Background without leaves</div>
+                    <div class="prediction-bar">
+                        <div class="prediction-fill" style="width: 100%"></div>
+                    </div>
+                    <div>100%</div>
+                </div>
+            `;
         }
 
         // Display Results
-       function displayResults(disease, result) {
+        function displayResults(disease, result) {
+            const t = translations[currentLang];
 
-    // 🌿 Disease Name
-    document.getElementById("diseaseName").innerText =
-        `🌱 ${disease.replace(/_/g, " ")}`;
+            // Show all elements (in case they were hidden)
+            document.getElementById("confidenceText").style.display = 'block';
+            document.getElementById("confidenceBar").style.display = 'block';
+            document.getElementById("confidenceValue").style.display = 'block';
+            document.getElementById("descriptionText").style.display = 'block';
+            document.getElementById("organicText").style.display = 'block';
+            document.getElementById("chemicalText").style.display = 'block';
+            document.getElementById("preventionText").style.display = 'block';
 
-    // 🎯 Confidence
-    document.getElementById("confidenceText").innerText =
-        `🤖 AI Confidence: ${result.confidence}%`;
+            // 🌿 Disease Name
+            document.getElementById("diseaseName").innerText =
+                `🌱 ${disease.replace(/_/g, " ")}`;
 
-    document.getElementById("confidenceBar").style.width =
-        `${result.confidence}%`;
+            // 🎯 Confidence
+            document.getElementById("confidenceText").innerText =
+                `🤖 ${t.aiConfidence}: ${result.confidence}%`;
 
-    document.getElementById("confidenceValue").innerText =
-        `${result.confidence}%`;
+            document.getElementById("confidenceBar").style.width =
+                `${result.confidence}%`;
 
-    // ⚠️ Status Message
-    const statusText = document.getElementById("statusText");
-    if (result.confidence < 60) {
-        statusText.innerHTML =
-            `⚠️ <strong>Low Confidence</strong> – Please upload a clear leaf image 🍃 or Consult agriculture Officer👩‍⚕️`;
-        statusText.style.color = "black";
-    } else {
-        statusText.innerHTML =
-            `🚨 <strong>Disease Detected</strong> – Treatment Recommended`;
-        statusText.style.color = "red";
-    }
+            document.getElementById("confidenceValue").innerText =
+                `${result.confidence}%`;
 
-    // 📄 Description
-    document.getElementById("descriptionText").innerText =
-        result.description
-            ? `📝 ${result.description}`
-            : "📝 Description not available";
+            // ⚠️ Status Message
+            const statusText = document.getElementById("statusText");
+            if (result.confidence < 60) {
+                statusText.innerHTML =
+                    `⚠️ <strong>${t.lowConfidence.split(' – ')[0]}</strong> – ${t.lowConfidence.split(' – ')[1]}`;
+                statusText.style.color = "black";
+            } else {
+                statusText.innerHTML =
+                    `🚨 <strong>${t.diseaseDetected.split(' – ')[0]}</strong> – ${t.diseaseDetected.split(' – ')[1]}`;
+                statusText.style.color = "red";
+            }
 
-    // 🌱 Organic Treatment
-    document.getElementById("organicText").innerText =
-        result.organic
-            ? `🌱 ${result.organic}`
-            : "🌱 Organic treatment not available";
+            // 📄 Description
+            const descriptionText = result.description
+                ? `📝 ${result.description}`
+                : `📝 ${t.description} ${t.notAvailable}`;
+            document.getElementById("descriptionText").innerText = descriptionText;
 
-    // 🧪 Chemical Treatment
-    document.getElementById("chemicalText").innerText =
-        result.chemical
-            ? `🧪 ${result.chemical}`
-            : "🧪 Chemical treatment not available";
+            // 🌱 Organic Treatment
+            const organicText = result.organic
+                ? `🌱 ${result.organic}`
+                : `🌱 ${t.organic} ${t.notAvailable}`;
+            document.getElementById("organicText").innerText = organicText;
 
-    // 🛡️ Prevention
-    document.getElementById("preventionText").innerText =
-        result.prevention
-            ? `🛡️ ${result.prevention}`
-            : "🛡️ Prevention tips not available";
+            // 🧪 Chemical Treatment
+            const chemicalText = result.chemical
+                ? `🧪 ${result.chemical}`
+                : `🧪 ${t.chemical} ${t.notAvailable}`;
+            document.getElementById("chemicalText").innerText = chemicalText;
 
-    // 📊 Predictions Section (REAL – No fake values)
-    const predictionsContainer = document.getElementById("allPredictions");
-    predictionsContainer.innerHTML = result.predictions.map((pred, index) => `
-        <div class="prediction-item ${index === 0 ? 'top' : ''}">
-            <div class="prediction-name">${pred.class.replace(/_/g, " ")}</div>
-            <div class="prediction-bar">
-                <div class="prediction-fill" style="width: ${pred.confidence}%"></div>
-            </div>
-            <div>${pred.confidence.toFixed(1)}%</div>
-        </div>
-    `).join('');
-}
+            // 🛡️ Prevention
+            const preventionText = result.prevention
+                ? `🛡️ ${result.prevention}`
+                : `🛡️ ${t.prevention} ${t.notAvailable}`;
+            document.getElementById("preventionText").innerText = preventionText;
 
-        // Initialize with some instructions
-        console.log('Crop Disease Detector initialized');
-        console.log('Upload an image of a crop leaf to get AI analysis');
+            // 📊 Predictions Section
+            const predictionsContainer = document.getElementById("allPredictions");
+            predictionsContainer.innerHTML = result.predictions.map((pred, index) => `
+                <div class="prediction-item ${index === 0 ? 'top' : ''}">
+                    <div class="prediction-name">${pred.class.replace(/_/g, " ")}</div>
+                    <div class="prediction-bar">
+                        <div class="prediction-fill" style="width: ${pred.confidence}%"></div>
+                    </div>
+                    <div>${pred.confidence.toFixed(1)}%</div>
+                </div>
+            `).join('');
+        }
+
+        // Initialize the app
+        function initApp() {
+            console.log('Crop Disease Detector initialized');
+            console.log('Upload an image of a crop leaf to get AI analysis');
+            
+            // Initialize voice functionality
+            initVoice();
+            
+            // Set initial language
+            changeLanguage(currentLang);
+        }
+
+        // Initialize when page loads
+        window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
 </html>

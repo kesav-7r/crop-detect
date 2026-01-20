@@ -7,6 +7,7 @@ import tempfile
 from PIL import Image
 from tensorflow.keras.preprocessing import image
 from disease_cure_dictionary import disease_cure
+from deep_translator import GoogleTranslator
 
 # ================= CONFIG =================
 MODEL_PATH = "crop_disease_model.h5"
@@ -46,6 +47,12 @@ def find_cure(predicted_label):
 
     for key in disease_cure:
         key_norm = normalize(key)
+        # Fix plural issues for key as well
+        key_norm = (
+            key_norm.replace("cottons_", "cotton_")
+                     .replace("mangos_", "mango_")
+                     .replace("rices_", "rice_")
+        )
         if key_norm.endswith(pred_norm) or pred_norm.endswith(key_norm):
             return disease_cure[key]
 
@@ -57,6 +64,20 @@ def find_cure(predicted_label):
         "chemical": "Not available",
         "prevention": "Not available"
     }
+
+def translate_text(text, target_lang):
+    """
+    Safely translate text using GoogleTranslator.
+    If translation fails, return original text.
+    """
+    if target_lang == "en":
+        return text
+    try:
+        translator = GoogleTranslator(source="en", target=target_lang)
+        return translator.translate(text)
+    except Exception as e:
+        print(f"Translation failed: {e}")
+        return text  # Fallback to original
 
 # ================= API ROUTE =================
 @app.route("/predict", methods=["POST"])
@@ -99,7 +120,21 @@ def predict():
         disease = top_prediction["class"]
         confidence = top_prediction["confidence"]
         
+        # Check if it's not a leaf image
+        if disease == "Background_without_leaves":
+            return jsonify({"message": "Please upload a leaf image"})
+        
         cure = find_cure(disease)
+        
+        # Get selected language from frontend
+        language = request.form.get("language", "en")
+        
+        # Translate treatment fields if language is not English
+        if language != "en":
+            cure["cause"] = translate_text(cure["cause"], language)
+            cure["organic"] = translate_text(cure["organic"], language)
+            cure["chemical"] = translate_text(cure["chemical"], language)
+            cure["prevention"] = translate_text(cure["prevention"], language)
 
         return jsonify({
             "disease": disease,
@@ -116,6 +151,14 @@ def predict():
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+@app.route("/translate", methods=["POST"])
+def translate():
+    data = request.get_json()
+    text = data.get("text", "")
+    target_lang = data.get("language", "en")
+    translated = translate_text(text, target_lang)
+    return jsonify({"translated": translated})
 
 @app.route('/')
 def index():

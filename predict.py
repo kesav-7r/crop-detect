@@ -78,6 +78,11 @@ print("\n🌿 PREDICTION RESULT 🌿")
 print("Detected class :", predicted_class)
 print(f"Confidence     : {confidence:.2f}%")
 
+# Check if it's not a leaf image
+if predicted_class == "Background_without_leaves":
+    print("\n❌ Please upload a leaf image")
+    sys.exit(0)
+
 if confidence < CONFIDENCE_THRESHOLD:
     print("\n⚠ WARNING:")
     print("Low confidence prediction.")

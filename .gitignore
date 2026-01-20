@@ -1,5 +1,43 @@
+# Virtual environments
 venv/
 venv311/
+
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Large model files
+*.h5
+*.pkl
+*.pickle
+*.npy
+*.npz
+
+# Large dataset folders
+Final_Dataset/
+PlantVillage/
+SouthIndiaCropDiseaseDataset_v1/
+working/
+Disease-Detector/
+
+# OS
 .DS_Store
+desktop.ini
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb

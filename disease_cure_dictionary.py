@@ -389,7 +389,7 @@ disease_cure = {
     "prevention": "Grow resistant varieties and remove infected plants early."
 },
 
-"Cottons_Fusarium_Wilt": {
+"Cottons_Fussarium_Wilt": {
     "crop": "Cotton",
     "cause": "Soil-borne fungal disease affecting roots and vascular tissue.",
     "organic": "Apply Trichoderma in soil and neem cake.",
@@ -403,6 +403,56 @@ disease_cure = {
     "organic": "Apply organic manure and compost.",
     "chemical": "No chemical required.",
     "prevention": "Maintain soil fertility and pest monitoring."
+},
+# ================= RICE (PADDY) =================
+
+"Rice_Bacterial_leaf_blight": {
+    "crop": "Rice (Paddy)",
+    "cause": "Bacterial infection caused by Xanthomonas oryzae. It spreads through water and infected seeds.",
+    "organic": "Use neem oil spray or panchagavya. Remove infected plants and avoid stagnant water.",
+    "chemical": "Spray Streptocycline + Copper oxychloride as per recommendation.",
+    "prevention": "Use resistant varieties, avoid excess nitrogen, maintain proper field drainage."
+},
+
+"Rice_Brown_spot": {
+    "crop": "Rice (Paddy)",
+    "cause": "Fungal disease caused by Bipolaris oryzae, common in nutrient-deficient soils.",
+    "organic": "Apply neem cake to soil and spray neem oil. Improve soil fertility.",
+    "chemical": "Spray Mancozeb or Carbendazim as per dosage.",
+    "prevention": "Use balanced fertilizers, healthy seeds, and proper spacing."
+},
+
+"Rice_Leaf_smut": {
+    "crop": "Rice (Paddy)",
+    "cause": "Fungal infection caused by Entyloma oryzae, seen as black spots on leaves.",
+    "organic": "Remove infected leaves and apply neem-based fungicides.",
+    "chemical": "Spray Copper fungicide or Propiconazole.",
+    "prevention": "Use certified seeds and avoid dense planting."
+},
+
+# ---------- Alias handling (DO NOT REMOVE) ----------
+"rices_Bacterial_leaf_blight": {
+    "crop": "Rice (Paddy)",
+    "cause": "Bacterial infection caused by Xanthomonas oryzae.",
+    "organic": "Neem oil spray and field sanitation.",
+    "chemical": "Streptocycline + Copper oxychloride spray.",
+    "prevention": "Resistant varieties and proper water management."
+},
+
+"rices_Brown_spot": {
+    "crop": "Rice (Paddy)",
+    "cause": "Fungal disease due to nutrient stress and poor soil health.",
+    "organic": "Neem cake application and organic sprays.",
+    "chemical": "Mancozeb or Carbendazim spray.",
+    "prevention": "Balanced nutrition and healthy seeds."
+},
+
+"rices_Leaf_smut": {
+    "crop": "Rice (Paddy)",
+    "cause": "Fungal infection causing dark smut-like spots on leaves.",
+    "organic": "Neem oil spray and removal of affected leaves.",
+    "chemical": "Copper-based fungicides.",
+    "prevention": "Avoid overcrowding and use disease-free seeds."
 }
 
 }
